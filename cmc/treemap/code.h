@@ -190,14 +190,16 @@ bool CMC_(PFX, _insert)(struct SNAME *_map_, K key, V value)
     {
         struct CMC_DEF_NODE(SNAME) *scan = _map_->root;
         struct CMC_DEF_NODE(SNAME) *parent = scan;
+        int cmp = 0;
 
         while (scan != NULL)
         {
             parent = scan;
+            cmp = _map_->f_key->cmp(scan->key, key);
 
-            if (_map_->f_key->cmp(scan->key, key) > 0)
+            if (cmp > 0)
                 scan = scan->left;
-            else if (_map_->f_key->cmp(scan->key, key) < 0)
+            else if (cmp < 0)
                 scan = scan->right;
             else
             {
@@ -208,7 +210,7 @@ bool CMC_(PFX, _insert)(struct SNAME *_map_, K key, V value)
 
         struct CMC_DEF_NODE(SNAME) * node;
 
-        if (_map_->f_key->cmp(parent->key, key) > 0)
+        if (cmp > 0)
         {
             parent->left = CMC_(PFX, _impl_new_node)(_map_, key, value);
 
@@ -724,9 +726,11 @@ static struct CMC_DEF_NODE(SNAME) * CMC_(PFX, _impl_get_node)(struct SNAME *_map
 
     while (scan != NULL)
     {
-        if (_map_->f_key->cmp(scan->key, key) > 0)
+        int cmp = _map_->f_key->cmp(scan->key, key);
+
+        if (cmp > 0)
             scan = scan->left;
-        else if (_map_->f_key->cmp(scan->key, key) < 0)
+        else if (cmp < 0)
             scan = scan->right;
         else
             return scan;
